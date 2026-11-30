@@ -39,6 +39,7 @@ export const managementClientMock = {
   deactivateInstance: vi.fn(),
   deployInstance: vi.fn(),
   destroyInstance: vi.fn(),
+  generateDevToken: vi.fn(),
   getInstance: vi.fn(),
   getInstanceConfig: vi.fn(),
   getInstanceDiagnostics: vi.fn(),
@@ -64,6 +65,7 @@ export function resetManagementClientMocks(): void {
   managementClientMock.destroyInstance.mockRejectedValue(new Error('mock destroy failure'));
   managementClientMock.deactivateInstance.mockRejectedValue(new Error('mock deactivate failure'));
   managementClientMock.deployInstance.mockRejectedValue(new Error('mock deploy failure'));
+  managementClientMock.generateDevToken.mockRejectedValue(new Error('mock generateDevToken failure'));
   managementClientMock.getInstanceConfig.mockRejectedValue(new Error('mock getInstanceConfig failure'));
   managementClientMock.getInstanceStatus.mockRejectedValue(new Error('mock getInstanceStatus failure'));
   managementClientMock.listRegions.mockResolvedValue({ regions: [{ name: 'us' }] });
