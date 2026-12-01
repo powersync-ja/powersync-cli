@@ -65,8 +65,8 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
           pnpm build:packages
-          pnpm changeset version --no-git-tag --snapshot dev
-          pnpm changeset publish --tag dev
+          pnpm changeset version --snapshot dev
+          pnpm changeset publish --tag dev --no-git-tag
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
