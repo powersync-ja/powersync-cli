@@ -11,6 +11,7 @@ const TOKEN_KEY = 'PS_DASHBOARD_TOKEN';
 const TOKEN_REFERENCE = `\${${TOKEN_KEY}:?Set ${TOKEN_KEY} in docker/.env}`;
 
 const MANAGED_DASHBOARD = 'x-powersync-dashboard';
+const RESTART_POLICY = 'unless-stopped';
 const PORT_MAPPING = `127.0.0.1:\${PS_DASHBOARD_PORT:-8090}:8080`;
 const SERVICE_PORT = `\${PS_PORT:-8080}`;
 const ADMIN_DEFAULT = `http://powersync:${SERVICE_PORT}`;
@@ -20,7 +21,13 @@ const CLIENT_URL = `\${PS_DASHBOARD_CLIENT_URL:-${CLIENT_DEFAULT}}`;
 
 function upgradeDashboardDefaults(compose: Document): boolean {
   const dashboard = ['services', 'dashboard'];
+  const restartPath = [...dashboard, 'restart'];
   let changed = false;
+  if (!compose.hasIn(restartPath)) {
+    compose.setIn(restartPath, RESTART_POLICY);
+    changed = true;
+  }
+
   for (const [path, previous, current] of [
     [[...dashboard, 'ports', 0], '127.0.0.1:8090:8080', PORT_MAPPING],
     [[...dashboard, 'environment', 'POWERSYNC_ADMIN_URL'], ADMIN_DEFAULT, ADMIN_URL],
@@ -115,6 +122,7 @@ export function enableStackDashboard(projectDirectory: string): void {
       [MANAGED_DASHBOARD]: true,
       ports: [PORT_MAPPING],
       read_only: true,
+      restart: RESTART_POLICY,
       security_opt: ['no-new-privileges:true'],
       tmpfs: ['/tmp']
     });

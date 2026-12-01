@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { parse } from 'yaml';
+import { parse, parseDocument } from 'yaml';
 
 import { root } from '../helpers/root.js';
 
@@ -75,6 +75,7 @@ describe('Docker Compose dashboard', () => {
     expect(dotenv).toContain('PS_DASHBOARD_ADMIN_URL=\n');
     expect(dotenv).toContain('PS_DASHBOARD_CLIENT_URL=\n');
     const { dashboard, powersync } = parse(compose).services;
+    expect(dashboard.restart).toBe('unless-stopped');
     expect(dashboard.environment).toEqual({
       POWERSYNC_ADMIN_TOKEN: powersync.environment.PS_DASHBOARD_TOKEN,
       POWERSYNC_ADMIN_URL: `\${PS_DASHBOARD_ADMIN_URL:-http://powersync:\${PS_PORT:-8080}}`,
@@ -89,6 +90,24 @@ describe('Docker Compose dashboard', () => {
 
     expect((await configure(['--dashboard'])).error).toBeUndefined();
     expect(files.map((file) => read(file))).toEqual(contents);
+  });
+
+  it('adds the default restart policy to an existing dashboard and preserves an explicit policy', async () => {
+    expect((await configure(['--database=none', '--storage=none', '--dashboard'])).error).toBeUndefined();
+    const composePath = 'docker/docker-compose.yaml';
+    const restartPath = ['services', 'dashboard', 'restart'];
+    const compose = parseDocument(read(composePath));
+    compose.deleteIn(restartPath);
+    write(composePath, compose.toString());
+
+    expect((await configure(['--dashboard'])).error).toBeUndefined();
+    expect(parseDocument(read(composePath)).getIn(restartPath)).toBe('unless-stopped');
+
+    compose.setIn(restartPath, 'no');
+    const customized = compose.toString();
+    write(composePath, customized);
+    expect((await configure(['--dashboard'])).error).toBeUndefined();
+    expect(read(composePath)).toBe(customized);
   });
 
   it('upgrades prior generated defaults and preserves custom settings', async () => {
