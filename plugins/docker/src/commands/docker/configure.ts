@@ -40,8 +40,8 @@ function composeProjectName(projectDirectory: string): string {
   return `powersync_${sanitized}`;
 }
 
-async function shouldConfigureDashboard(enabled: boolean | undefined): Promise<boolean> {
-  if (enabled || !process.stdin.isTTY) return Boolean(enabled);
+async function shouldConfigureDashboard(enabled: boolean | undefined, allowPrompt = true): Promise<boolean> {
+  if (enabled || !allowPrompt || !process.stdin.isTTY) return Boolean(enabled);
   return confirm({ default: false, message: 'Also configure the self-hosted dashboard for this stack?' });
 }
 
@@ -110,7 +110,8 @@ export default class DockerConfigure extends DockerCommand {
 
     if (storage === NONE_OPTION) storage = undefined;
 
-    const dashboard = await shouldConfigureDashboard(flags.dashboard);
+    const needsModuleSelection = flags.database === undefined || flags.storage === undefined;
+    const dashboard = await shouldConfigureDashboard(flags.dashboard, needsModuleSelection);
     if (dashboard) {
       ensureServiceTypeMatches({
         command: this,

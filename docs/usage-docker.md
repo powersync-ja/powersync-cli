@@ -136,7 +136,7 @@ You can override **--api-url** (and set **PS_ADMIN_TOKEN** in the environment) o
 
 ## Self-hosted dashboard
 
-Choose **Yes** when `powersync docker configure` asks whether to include the dashboard. The default is **No**. You can also enable it in a new or existing stack with the flag:
+During interactive module selection, `powersync docker configure` offers to include the dashboard. The default is **No**. Supplying both `--database` and `--storage` skips the dashboard prompt. Use `--dashboard` to enable it in a new or existing stack:
 
 ```sh
 powersync docker configure --dashboard

@@ -1,4 +1,4 @@
-import { confirm, input } from '@inquirer/prompts';
+import { confirm, input, select } from '@inquirer/prompts';
 import { Config } from '@oclif/core';
 import { captureOutput } from '@oclif/test';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -39,15 +39,33 @@ describe('Docker dashboard opt-in', () => {
     rmSync(dir, { force: true, recursive: true });
   });
 
-  it.each([true, false])('uses a single dashboard opt-in on initial setup (enable = %s)', async (enable) => {
+  it.each([
+    { enable: true, flag: '--database=none' },
+    { enable: false, flag: '--storage=none' }
+  ])('offers the dashboard when setup prompts for a module ($flag)', async ({ enable, flag }) => {
     terminal(true);
+    vi.mocked(select).mockResolvedValue('none');
     vi.mocked(confirm).mockResolvedValue(enable);
-    expect((await configure('--database=none', '--storage=none')).error).toBeUndefined();
+    expect((await configure(flag)).error).toBeUndefined();
+    expect(select).toHaveBeenCalledTimes(1);
     expect(confirm).toHaveBeenCalledExactlyOnceWith({ default: false, message: expect.stringContaining('dashboard') });
     expect(input).not.toHaveBeenCalled();
     const compose = parseDocument(readFileSync(join(dir, 'docker/docker-compose.yaml'), 'utf8'));
     expect(compose.hasIn(['services', 'dashboard'])).toBe(enable);
     expect(parseDocument(read()).hasIn(['plugins', 'docker', 'dashboard'])).toBe(false);
+  });
+
+  it.each([false, true])('configures both supplied modules without prompts (dashboard = %s)', async (enable) => {
+    terminal(true);
+    const flags = ['--database=postgres', '--storage=postgres'];
+    if (enable) flags.push('--dashboard');
+
+    expect((await configure(...flags)).error).toBeUndefined();
+    expect(select).not.toHaveBeenCalled();
+    expect(confirm).not.toHaveBeenCalled();
+    expect(input).not.toHaveBeenCalled();
+    const compose = parseDocument(readFileSync(join(dir, 'docker/docker-compose.yaml'), 'utf8'));
+    expect(compose.hasIn(['services', 'dashboard'])).toBe(enable);
   });
 
   it('offers the dashboard on an existing stack without asking for URLs', async () => {
