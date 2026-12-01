@@ -1,5 +1,5 @@
 import { runCommand } from '@oclif/test';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -22,6 +22,37 @@ describe('Docker Compose dashboard', () => {
 
   afterEach(() => {
     rmSync(dir, { force: true, recursive: true });
+  });
+
+  it('configures a new stack when the API section contains only comments', async () => {
+    write('service.yaml', '_type: self-hosted\napi:\n  # tokens: []\n');
+
+    expect((await configure(['--database=none', '--storage=none'])).error).toBeUndefined();
+
+    const service = read('service.yaml');
+    expect(service).toContain('# tokens: []');
+    expect(parse(service).api.tokens).toEqual([parse(read('cli.yaml')).api_key]);
+  });
+
+  it('adds the dashboard token when an existing stack has an empty API section', async () => {
+    expect((await configure(['--database=none', '--storage=none'])).error).toBeUndefined();
+    write('service.yaml', '_type: self-hosted\napi:\n');
+
+    expect((await configure(['--dashboard'])).error).toBeUndefined();
+
+    expect(read('service.yaml')).toContain('!env PS_DASHBOARD_TOKEN');
+    expect(parse(read('docker/docker-compose.yaml')).services.dashboard).toBeDefined();
+  });
+
+  it('allows a retry after an invalid API token list is corrected', async () => {
+    const flags = ['--database=none', '--storage=none'];
+    write('service.yaml', '_type: self-hosted\napi:\n  tokens: invalid\n');
+
+    expect((await configure(flags)).error?.message).toContain('Expected api.tokens in service.yaml to be a list.');
+    expect(existsSync(join(dir, 'docker'))).toBe(false);
+
+    write('service.yaml', '_type: self-hosted\napi:\n  tokens: []\n');
+    expect((await configure(flags)).error).toBeUndefined();
   });
 
   it.each([true, false])('preserves project settings and enables exactly once (during setup = %s)', async (atSetup) => {

@@ -122,14 +122,16 @@ export default class DockerConfigure extends DockerCommand {
       });
     }
 
-    mkdirSync(targetDockerDir, { recursive: true });
-    mkdirSync(modulesDir, { recursive: true });
-
     const serviceConfigDocument = parseYamlDocumentPreserveTags(
       fs.readFileSync(path.join(projectDirectory, SERVICE_FILENAME), 'utf8')
     );
+    // Set the local dev token before creating Docker files so config errors allow a retry.
+    addServiceToken(serviceConfigDocument, new Scalar(DEV_TOKEN));
 
     const mainComposeDocument = parseYamlDocumentPreserveTags(readFileSync(MAIN_COMPOSE_TEMPLATE_PATH, 'utf8'));
+
+    mkdirSync(targetDockerDir, { recursive: true });
+    mkdirSync(modulesDir, { recursive: true });
 
     const moduleContext: DockerModuleContext = {
       command: this,
@@ -183,9 +185,6 @@ export default class DockerConfigure extends DockerCommand {
 
     // Persist environment config
     writeFileSync(dockerEnvFilePath, envFileContents, 'utf8');
-
-    // Set api.tokens in service.yaml for local dev (same token as in link) without clobbering existing settings.
-    addServiceToken(serviceConfigDocument, new Scalar(DEV_TOKEN));
 
     writeFileSync(path.join(projectDirectory, SERVICE_FILENAME), stringify(serviceConfigDocument), 'utf8');
     updateLinkPluginsDocker(projectDirectory, projectName);
