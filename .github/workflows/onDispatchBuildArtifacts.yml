@@ -12,4 +12,4 @@ jobs:
   build-artifacts:
     uses: ./.github/workflows/buildArtifacts.yml
     with:
-      retention-days: ${{ inputs.retention-days }}
+      retention-days: ${{ fromJSON(github.event.inputs.retention-days || '7') }}
