@@ -1,5 +1,13 @@
 # @powersync/cli-plugin-docker
 
+## 0.10.5
+
+### Patch Changes
+
+- 60b893d: Add an optional self-hosted dashboard to new and existing Docker Compose stacks with URL and port overrides in `docker/.env`.
+  - @powersync/cli-core@0.10.5
+  - @powersync/cli-schemas@0.10.5
+
 ## 0.10.4
 
 ### Patch Changes

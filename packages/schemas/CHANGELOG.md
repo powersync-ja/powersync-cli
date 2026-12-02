@@ -1,5 +1,7 @@
 # @powersync/cli-schemas
 
+## 0.10.5
+
 ## 0.10.4
 
 ### Patch Changes
