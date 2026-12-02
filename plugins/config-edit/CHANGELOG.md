@@ -1,5 +1,11 @@
 # @powersync/cli-plugin-config-edit
 
+## 0.10.5
+
+### Patch Changes
+
+- @powersync/cli-core@0.10.5
+
 ## 0.10.4
 
 ### Patch Changes

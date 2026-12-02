@@ -1,5 +1,16 @@
 # powersync
 
+## 0.10.5
+
+### Patch Changes
+
+- 7d22a5a: Add a `--claim` flag to `generate token` that signs extra claims into the token, such as `--claim=tenant_id=acme`.
+- Updated dependencies [60b893d]
+  - @powersync/cli-plugin-docker@0.10.5
+  - @powersync/cli-core@0.10.5
+  - @powersync/cli-schemas@0.10.5
+  - @powersync/cli-plugin-config-edit@0.10.5
+
 ## 0.10.4
 
 ### Patch Changes
