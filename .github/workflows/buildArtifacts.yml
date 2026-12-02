@@ -40,8 +40,7 @@ jobs:
           cache: 'pnpm'
       - name: Configure pnpm linker for Windows packaging
         if: ${{ matrix.os == 'windows-latest' }}
-        shell: pwsh
-        run: Set-Content -Path cli/.npmrc -Value "node-linker=hoisted"
+        run: pnpm config set --location=project nodeLinker hoisted
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
       - name: Install Windows packaging dependencies
@@ -54,6 +53,11 @@ jobs:
           where.exe makensis
           where.exe 7z
           where.exe grep
+      - name: Install Debian packaging dependencies
+        if: ${{ matrix.os == 'ubuntu-latest' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apt-utils
       - name: Build installer
         run: pnpm -C cli exec oclif ${{ matrix.command }}
       - name: Upload installer artifact
