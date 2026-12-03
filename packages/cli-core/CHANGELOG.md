@@ -1,5 +1,12 @@
 # @powersync/cli-core
 
+## 0.10.6
+
+### Patch Changes
+
+- 1f2f03e: Fix `docker configure` re-indenting the top-level comment blocks in `service.yaml`.
+  - @powersync/cli-schemas@0.10.6
+
 ## 0.10.5
 
 ### Patch Changes
