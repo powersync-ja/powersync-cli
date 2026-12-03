@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMap, Scalar, YAMLSeq } from 'yaml';
 
+import { setServiceSection } from '../../../set-service-section.js';
 import { DockerModule, DockerModuleContext, DockerModuleType } from '../../../types.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -67,7 +68,7 @@ const PostgresSourceDatabaseModule: DockerModule = {
       ]
     };
 
-    serviceConfig.set('replication', replicationConfig);
+    setServiceSection(serviceConfig, 'replication', replicationConfig);
 
     /* eslint-disable perfectionist/sort-objects */
     const additionalEnvironment = {

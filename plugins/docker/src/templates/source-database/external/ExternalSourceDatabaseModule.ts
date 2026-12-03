@@ -2,6 +2,7 @@ import { ux } from '@oclif/core';
 import path from 'node:path';
 import { Scalar } from 'yaml';
 
+import { setServiceSection } from '../../../set-service-section.js';
 import { DockerModule, DockerModuleContext, DockerModuleType } from '../../../types.js';
 
 const ExternalSourceDatabaseModule: DockerModule = {
@@ -29,7 +30,7 @@ const ExternalSourceDatabaseModule: DockerModule = {
       ]
     };
 
-    serviceConfig.set('replication', replicationConfig);
+    setServiceSection(serviceConfig, 'replication', replicationConfig);
 
     const additionalEnvironment = {
       PS_DATA_SOURCE_URI: '<set-your-external-postgres-connection-string-in-env>'

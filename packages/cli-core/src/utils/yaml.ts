@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import * as yaml from 'yaml';
 
+import { restoreDedentedComments } from './restore-dedented-comments.js';
+
 export const YAML_SYNC_RULES_SCHEMA = /* yaml */ `
 # Adds YAML Schema support for VSCode users with the YAML extension installed. This enables features like validation and autocompletion based on the provided schema.
 # yaml-language-server: $schema=https://unpkg.com/@powersync/service-sync-rules@latest/schema/sync_config.json
@@ -86,7 +88,9 @@ export function parseYamlFile(filePath: string): yaml.Document {
  * (e.g. when merging service snippets so the PowerSync container resolves !env from its env_file).
  */
 export function parseYamlDocumentPreserveTags(content: string): yaml.Document {
-  return yaml.parseDocument(content);
+  const document = yaml.parseDocument(content);
+  restoreDedentedComments(document, content);
+  return document;
 }
 
 /**
