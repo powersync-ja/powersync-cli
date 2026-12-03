@@ -105,6 +105,27 @@ export function runDockerComposeDown(
 }
 
 /**
+ * Build the `docker compose` invocation for the project's compose file.
+ * Throws if the compose file does not exist.
+ */
+function resolveDockerComposeInvocation(options: DockerComposeOptions, args: string[]) {
+  const composePath = resolveComposePath(options);
+  if (!existsSync(composePath)) {
+    throw new Error(
+      `Compose file not found: ${composePath}. Run ${ux.colorize('blue', 'powersync docker configure')} to create the docker/ compose dir.`
+    );
+  }
+
+  const composeArgs = ['compose'];
+  if (options.projectName) {
+    composeArgs.push('-p', options.projectName);
+  }
+
+  composeArgs.push('-f', composePath, ...args);
+  return { composeArgs, cwd: dirname(composePath) };
+}
+
+/**
  * Run docker compose with the given args. Uses execSync; throws if the process exits non-zero.
  * Runs with cwd = compose file directory so relative paths in the compose file (e.g. ..:/config) resolve correctly.
  */
@@ -113,22 +134,31 @@ export function runDockerCompose(
   args: string[],
   execOptions?: { stdio?: 'inherit' | 'pipe' }
 ): void {
-  const composePath = resolveComposePath(options);
-  if (!existsSync(composePath)) {
-    throw new Error(
-      `Compose file not found: ${composePath}. Run ${ux.colorize('blue', 'powersync docker configure')} to create the docker/ compose dir.`
-    );
-  }
-
-  const composeDir = dirname(composePath);
-  const composeArgs = ['compose'];
-  if (options.projectName) {
-    composeArgs.push('-p', options.projectName);
-  }
-
-  composeArgs.push('-f', composePath, ...args);
+  const { composeArgs, cwd } = resolveDockerComposeInvocation(options, args);
   execFileSync('docker', composeArgs, {
-    cwd: composeDir,
+    cwd,
     stdio: execOptions?.stdio ?? 'inherit'
   });
+}
+
+/**
+ * Run `docker compose port <service> <port>` and return the published host address (e.g. `127.0.0.1:8090`).
+ * Returns undefined if the service is not running or the port is not published.
+ */
+export function getDockerComposePublishedPort(
+  options: DockerComposeOptions,
+  service: string,
+  containerPort: number
+): string | undefined {
+  try {
+    const { composeArgs, cwd } = resolveDockerComposeInvocation(options, ['port', service, String(containerPort)]);
+    const out = execFileSync('docker', composeArgs, {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    return out.trim() || undefined;
+  } catch {
+    return undefined;
+  }
 }

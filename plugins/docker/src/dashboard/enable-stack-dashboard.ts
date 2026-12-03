@@ -5,14 +5,14 @@ import { join } from 'node:path';
 import { type Document, isMap, isScalar, isSeq, Scalar } from 'yaml';
 
 import { addServiceToken } from '../add-service-token.js';
+import { DASHBOARD_CONTAINER_PORT, MANAGED_DASHBOARD } from '../constants.js';
 import { replaceFile } from '../replace-file.js';
 
 const TOKEN_KEY = 'PS_DASHBOARD_TOKEN';
 const TOKEN_REFERENCE = `\${${TOKEN_KEY}:?Set ${TOKEN_KEY} in docker/.env}`;
 
-const MANAGED_DASHBOARD = 'x-powersync-dashboard';
 const RESTART_POLICY = 'unless-stopped';
-const PORT_MAPPING = `127.0.0.1:\${PS_DASHBOARD_PORT:-8090}:8080`;
+const PORT_MAPPING = `127.0.0.1:\${PS_DASHBOARD_PORT:-8090}:${DASHBOARD_CONTAINER_PORT}`;
 const SERVICE_PORT = `\${PS_PORT:-8080}`;
 const ADMIN_DEFAULT = `http://powersync:${SERVICE_PORT}`;
 const CLIENT_DEFAULT = `http://localhost:${SERVICE_PORT}`;
