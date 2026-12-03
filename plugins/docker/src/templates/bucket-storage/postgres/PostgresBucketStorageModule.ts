@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMap, Scalar, YAMLSeq } from 'yaml';
 
+import { setServiceSection } from '../../../set-service-section.js';
 import { DockerModule, DockerModuleContext, DockerModuleType } from '../../../types.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -49,7 +50,7 @@ const PostgresBucketStorageModule: DockerModule = {
       uri
     };
 
-    serviceConfig.set('storage', storageConfig);
+    setServiceSection(serviceConfig, 'storage', storageConfig);
 
     /* eslint-disable perfectionist/sort-objects */
     const additionalEnvironment = {
