@@ -1,5 +1,6 @@
 export {
   type DockerComposeOptions,
+  getDockerComposePublishedPort,
   getDockerProjectName,
   listPowersyncProjectNames,
   logPowersyncProjectsStopHelp,
