@@ -1,5 +1,15 @@
 # @powersync/cli-plugin-docker
 
+## 0.10.6
+
+### Patch Changes
+
+- 88d8787: `powersync docker start` and `powersync status` now print the dashboard URL when the self-hosted Docker stack runs the dashboard.
+- 1f2f03e: Fix `docker configure` re-indenting the top-level comment blocks in `service.yaml`.
+- Updated dependencies [1f2f03e]
+  - @powersync/cli-core@0.10.6
+  - @powersync/cli-schemas@0.10.6
+
 ## 0.10.5
 
 ### Patch Changes
