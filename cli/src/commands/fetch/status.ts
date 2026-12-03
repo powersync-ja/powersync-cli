@@ -1,12 +1,13 @@
-import { Flags } from '@oclif/core';
+import { Flags, ux } from '@oclif/core';
 import { CloudProject, createSelfHostedClient, SelfHostedProject, SharedInstanceCommand } from '@powersync/cli-core';
+import { resolveProjectDashboardUrl } from '@powersync/cli-plugin-docker';
 import { Document } from 'yaml';
 
 import { DiagnosticsResponse, formatDiagnosticsHuman } from '../../api/display-status.js';
 
 export default class FetchStatus extends SharedInstanceCommand {
   static description =
-    'Fetch instance diagnostics: connection status, active and deploying sync config, replication state. Output as human-readable, JSON, or YAML. Human output starts with the target instance. Cloud and self-hosted.';
+    'Fetch instance diagnostics: connection status, active and deploying sync config, replication state. Output as human-readable, JSON, or YAML. Human output starts with the target instance, and the dashboard URL when the self-hosted Docker stack runs the dashboard. Cloud and self-hosted.';
   static examples = [
     '<%= config.bin %> <%= command.id %>',
     '<%= config.bin %> <%= command.id %> --output=json',
@@ -47,6 +48,11 @@ export default class FetchStatus extends SharedInstanceCommand {
     const project = await this.loadProject(flags);
     if (flags.output === 'human') {
       await this.logTargetInstance(project);
+      if (project.linked.type === 'self-hosted') {
+        const dashboardUrl = resolveProjectDashboardUrl(project.projectDirectory);
+        if (dashboardUrl) this.log(`Dashboard: ${ux.colorize('blue', dashboardUrl)}`);
+      }
+
       this.log('');
     }
 

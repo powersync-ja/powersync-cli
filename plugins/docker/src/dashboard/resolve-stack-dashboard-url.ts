@@ -1,7 +1,12 @@
 import { parseYamlDocumentPreserveTags } from '@powersync/cli-core';
 import { existsSync, readFileSync } from 'node:fs';
 
-import { type DockerComposeOptions, getDockerComposePublishedPort, resolveComposePath } from '../api/docker.js';
+import {
+  type DockerComposeOptions,
+  getDockerComposePublishedPort,
+  getDockerProjectName,
+  resolveComposePath
+} from '../api/docker.js';
 import { DASHBOARD_CONTAINER_PORT, MANAGED_DASHBOARD } from '../constants.js';
 
 /**
@@ -42,4 +47,12 @@ export function resolveStackDashboardUrl(options: DockerComposeOptions): string 
   // `docker compose port` can print one address per line (e.g. IPv4 and IPv6 bindings); use the first.
   const first = address?.split(/\r?\n/)[0]?.trim();
   return first ? formatPublishedAddressUrl(first) : undefined;
+}
+
+/**
+ * Resolve the URL of the running CLI-managed dashboard for a project directory, using the Compose project
+ * name from cli.yaml. Returns undefined if the project has no dashboard or it is not running.
+ */
+export function resolveProjectDashboardUrl(projectDirectory: string): string | undefined {
+  return resolveStackDashboardUrl({ projectDirectory, projectName: getDockerProjectName(projectDirectory) });
 }

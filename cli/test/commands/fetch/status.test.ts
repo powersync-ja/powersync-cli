@@ -1,7 +1,8 @@
 import { Config } from '@oclif/core';
 import { captureOutput } from '@oclif/test';
 import { CLI_FILENAME, SERVICE_FILENAME } from '@powersync/cli-core';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { resolveProjectDashboardUrl } from '@powersync/cli-plugin-docker';
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,6 +10,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import FetchStatus from '../../../src/commands/fetch/status.js';
 import { root } from '../../helpers/root.js';
 import { managementClientMock, MOCK_CLOUD_IDS, resetManagementClientMocks } from '../../setup.js';
+
+vi.mock('@powersync/cli-plugin-docker', () => ({ resolveProjectDashboardUrl: vi.fn() }));
 
 const { instanceId: INSTANCE_ID, orgId: ORG_ID, projectId: PROJECT_ID } = MOCK_CLOUD_IDS;
 const API_URL = 'https://ps.example.com';
@@ -32,6 +35,7 @@ describe('fetch status', () => {
 
   beforeEach(() => {
     resetManagementClientMocks();
+    vi.mocked(resolveProjectDashboardUrl).mockReset();
     origCwd = process.cwd();
     tmpDir = mkdtempSync(join(tmpdir(), 'status-test-'));
     process.chdir(tmpDir);
@@ -68,6 +72,8 @@ describe('fetch status', () => {
     expect(result.stdout).toContain(`project: ${PROJECT_ID}`);
     expect(result.stdout).toContain(`org: ${ORG_ID}`);
     expect(result.stdout.indexOf('Target instance:')).toBeLessThan(result.stdout.indexOf('Connections'));
+    expect(resolveProjectDashboardUrl).not.toHaveBeenCalled();
+    expect(result.stdout).not.toContain('Dashboard');
   });
 
   it('keeps json output machine readable', async () => {
@@ -80,10 +86,14 @@ describe('fetch status', () => {
     expect(JSON.parse(result.stdout)).toEqual(DIAGNOSTICS);
   });
 
-  it('prints the API URL for a self-hosted instance', async () => {
+  function linkSelfHosted() {
     writeFileSync(join(projectDir, SERVICE_FILENAME), '_type: self-hosted\n', 'utf8');
     writeFileSync(join(projectDir, CLI_FILENAME), `type: self-hosted\napi_url: ${API_URL}\napi_key: key\n`, 'utf8');
     vi.spyOn(FetchStatus.prototype, 'getSelfHostedStatus').mockResolvedValue(DIAGNOSTICS);
+  }
+
+  it('prints the API URL for a self-hosted instance', async () => {
+    linkSelfHosted();
 
     const result = await runStatusDirect();
 
@@ -91,5 +101,30 @@ describe('fetch status', () => {
     expect(managementClientMock.getInstance).not.toHaveBeenCalled();
     expect(result.stdout).toContain(`Target instance: ${API_URL} (self-hosted)`);
     expect(result.stdout).toContain('Connections');
+    expect(result.stdout).not.toContain('Dashboard');
+  });
+
+  it('prints the dashboard URL when the self-hosted stack runs the dashboard', async () => {
+    linkSelfHosted();
+    vi.mocked(resolveProjectDashboardUrl).mockReturnValue('http://127.0.0.1:8090');
+
+    const result = await runStatusDirect();
+
+    expect(result.error).toBeUndefined();
+    expect(resolveProjectDashboardUrl).toHaveBeenCalledExactlyOnceWith(realpathSync(projectDir));
+    expect(result.stdout).toContain('Dashboard: http://127.0.0.1:8090');
+    expect(result.stdout.indexOf('Target instance:')).toBeLessThan(result.stdout.indexOf('Dashboard:'));
+    expect(result.stdout.indexOf('Dashboard:')).toBeLessThan(result.stdout.indexOf('Connections'));
+  });
+
+  it('keeps self-hosted json output free of the dashboard URL', async () => {
+    linkSelfHosted();
+    vi.mocked(resolveProjectDashboardUrl).mockReturnValue('http://127.0.0.1:8090');
+
+    const result = await runStatusDirect(['--output=json']);
+
+    expect(result.error).toBeUndefined();
+    expect(resolveProjectDashboardUrl).not.toHaveBeenCalled();
+    expect(JSON.parse(result.stdout)).toEqual(DIAGNOSTICS);
   });
 });
