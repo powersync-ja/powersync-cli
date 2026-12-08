@@ -28,7 +28,7 @@ catalog:
   '@oclif/core': ^4.10.6
   '@powersync/management-client': 0.0.0-next-20261208135337
   '@powersync/management-types': 0.0.0-next-20261208135337
-  '@powersync/service-client': ^0.0.13
+  '@powersync/service-client': 0.0.14-dev-20261208142107
   '@powersync/service-schema': ^1.29.1
   '@powersync/service-sync-rules': ^0.45.1
   '@powersync/service-types': ^0.21.0
