@@ -147,10 +147,10 @@ Open [the local dashboard](http://127.0.0.1:8090). Once enabled, it starts and s
 
 To change the dashboard settings, edit the project’s `docker/.env` and run `powersync docker start` again. Leave either URL empty to use its default.
 
-| Variable                  | Default                             | Used by                                                                      |
-| ------------------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
-| `PS_DASHBOARD_PORT`       | `8090`                              | Host port for the dashboard, bound to `127.0.0.1`                            |
-| `PS_DASHBOARD_ADMIN_URL`  | `http://powersync:${PS_PORT:-8080}` | Dashboard proxy inside Compose, which sends the admin token to this Service  |
-| `PS_DASHBOARD_CLIENT_URL` | `http://localhost:${PS_PORT:-8080}` | Browser, which needs a reachable Service URL for client setup and sync tests |
+| Variable                    | Default                             | Used by                                                                      |
+| --------------------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
+| `PS_DASHBOARD_PORT`         | `8090`                              | Host port for the dashboard, bound to `127.0.0.1`                            |
+| `PS_DASHBOARD_API_URL`      | `http://powersync:${PS_PORT:-8080}` | Dashboard proxy inside Compose, which sends the API token to this Service    |
+| `PS_DASHBOARD_INSTANCE_URL` | `http://localhost:${PS_PORT:-8080}` | Browser, which needs a reachable Service URL for client setup and sync tests |
 
-The CLI generates a dedicated `PS_DASHBOARD_TOKEN` in `docker/.env`. Compose gives that value to the dashboard as `POWERSYNC_ADMIN_TOKEN`, and the Service accepts it through the `!env PS_DASHBOARD_TOKEN` entry in `service.yaml` under `api.tokens`. To rotate the token, change its value in `docker/.env` and run `powersync docker start`. Keep the env file out of version control.
+The CLI generates a dedicated `PS_DASHBOARD_TOKEN` in `docker/.env`. Compose gives that value to the dashboard as `POWERSYNC_API_TOKEN`, and the Service accepts it through the `!env PS_DASHBOARD_TOKEN` entry in `service.yaml` under `api.tokens`. To rotate the token, change its value in `docker/.env` and run `powersync docker start`. Keep the env file out of version control.

@@ -72,14 +72,14 @@ describe('Docker Compose dashboard', () => {
     expect(service).toContain('!env PS_DASHBOARD_TOKEN');
     const token = dotenv.match(/^PS_DASHBOARD_TOKEN=([a-f0-9]{64})$/m)?.[1];
     expect(dotenv).toContain('PS_DASHBOARD_PORT=8090\n');
-    expect(dotenv).toContain('PS_DASHBOARD_ADMIN_URL=\n');
-    expect(dotenv).toContain('PS_DASHBOARD_CLIENT_URL=\n');
+    expect(dotenv).toContain('PS_DASHBOARD_API_URL=\n');
+    expect(dotenv).toContain('PS_DASHBOARD_INSTANCE_URL=\n');
     const { dashboard, powersync } = parse(compose).services;
     expect(dashboard.restart).toBe('unless-stopped');
     expect(dashboard.environment).toEqual({
-      POWERSYNC_ADMIN_TOKEN: powersync.environment.PS_DASHBOARD_TOKEN,
-      POWERSYNC_ADMIN_URL: `\${PS_DASHBOARD_ADMIN_URL:-http://powersync:\${PS_PORT:-8080}}`,
-      POWERSYNC_CLIENT_URL: `\${PS_DASHBOARD_CLIENT_URL:-http://localhost:\${PS_PORT:-8080}}`
+      POWERSYNC_API_TOKEN: powersync.environment.PS_DASHBOARD_TOKEN,
+      POWERSYNC_API_URL: `\${PS_DASHBOARD_API_URL:-http://powersync:\${PS_PORT:-8080}}`,
+      POWERSYNC_INSTANCE_URL: `\${PS_DASHBOARD_INSTANCE_URL:-http://localhost:\${PS_PORT:-8080}}`
     });
     expect(powersync.environment.PS_DASHBOARD_TOKEN).toContain('PS_DASHBOARD_TOKEN');
     expect(token).toBeTruthy();
@@ -120,13 +120,13 @@ describe('Docker Compose dashboard', () => {
       composePath,
       original
         .replace(mapping, '127.0.0.1:8090:8080')
-        .replace(env.POWERSYNC_ADMIN_URL, `http://powersync:\${PS_PORT:-8080}`)
-        .replace(env.POWERSYNC_CLIENT_URL, `http://localhost:\${PS_PORT:-8080}`)
+        .replace(env.POWERSYNC_API_URL, `http://powersync:\${PS_PORT:-8080}`)
+        .replace(env.POWERSYNC_INSTANCE_URL, `http://localhost:\${PS_PORT:-8080}`)
     );
     const dotenv = read('docker/.env').replace('PS_DASHBOARD_PORT=8090', 'PS_DASHBOARD_PORT=9100');
     const customized = dotenv
-      .replace('PS_DASHBOARD_ADMIN_URL=', 'PS_DASHBOARD_ADMIN_URL=https://admin.example.com')
-      .replace('PS_DASHBOARD_CLIENT_URL=', 'PS_DASHBOARD_CLIENT_URL=https://client.example.com');
+      .replace('PS_DASHBOARD_API_URL=', 'PS_DASHBOARD_API_URL=https://admin.example.com')
+      .replace('PS_DASHBOARD_INSTANCE_URL=', 'PS_DASHBOARD_INSTANCE_URL=https://client.example.com');
     write('docker/.env', customized);
     expect((await configure(['--dashboard'])).error).toBeUndefined();
     expect(parse(read(composePath)).services.dashboard.ports).toEqual([mapping]);
@@ -135,10 +135,50 @@ describe('Docker Compose dashboard', () => {
 
     const custom = read(composePath)
       .replace(mapping, '127.0.0.1:9500:8080')
-      .replace(env.POWERSYNC_ADMIN_URL, 'https://custom.example.com');
+      .replace(env.POWERSYNC_API_URL, 'https://custom.example.com');
     write(composePath, custom);
     expect((await configure(['--dashboard'])).error).toBeUndefined();
     expect(read(composePath)).toBe(custom);
+  });
+
+  it('renames the variables of an existing dashboard to the names the image reads, keeping their values', async () => {
+    expect((await configure(['--database=none', '--storage=none', '--dashboard'])).error).toBeUndefined();
+    const composePath = 'docker/docker-compose.yaml';
+    const original = read(composePath);
+    const env = parse(original).services.dashboard.environment;
+    const custom = original.replace(env.POWERSYNC_API_URL, 'https://custom.example.com');
+    write(
+      composePath,
+      custom
+        .replace('POWERSYNC_API_TOKEN:', 'POWERSYNC_ADMIN_TOKEN:')
+        .replace('POWERSYNC_API_URL:', 'POWERSYNC_ADMIN_URL:')
+        .replace('POWERSYNC_INSTANCE_URL:', 'POWERSYNC_CLIENT_URL:')
+    );
+
+    expect((await configure(['--dashboard'])).error).toBeUndefined();
+    expect(read(composePath)).toBe(custom);
+  });
+
+  it('renames the variables of an existing dashboard whose environment is a list', async () => {
+    expect((await configure(['--database=none', '--storage=none', '--dashboard'])).error).toBeUndefined();
+    const composePath = 'docker/docker-compose.yaml';
+    const environmentPath = ['services', 'dashboard', 'environment'];
+    const compose = parseDocument(read(composePath));
+    compose.setIn(environmentPath, [
+      'POWERSYNC_ADMIN_TOKEN_FILE=/run/secrets/token',
+      'POWERSYNC_ADMIN_URL=https://custom.example.com',
+      'POWERSYNC_CLIENT_URL',
+      'POWERSYNC_ADMIN_CA_FILE=/certs/ca.pem'
+    ]);
+    write(composePath, compose.toString());
+
+    expect((await configure(['--dashboard'])).error).toBeUndefined();
+    expect(parse(read(composePath)).services.dashboard.environment).toEqual([
+      'POWERSYNC_API_TOKEN_FILE=/run/secrets/token',
+      'POWERSYNC_API_URL=https://custom.example.com',
+      'POWERSYNC_INSTANCE_URL',
+      'POWERSYNC_API_CA_FILE=/certs/ca.pem'
+    ]);
   });
 
   it('leaves all files intact on a dashboard service name conflict', async () => {

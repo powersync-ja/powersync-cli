@@ -223,7 +223,7 @@ export default class DockerConfigure extends DockerCommand {
   private enableDashboard(projectDirectory: string): void {
     enableStackDashboard(projectDirectory);
     this.log(
-      'Dashboard enabled. Set PS_DASHBOARD_PORT, PS_DASHBOARD_ADMIN_URL or PS_DASHBOARD_CLIENT_URL in docker/.env to override the defaults.'
+      'Dashboard enabled. Set PS_DASHBOARD_PORT, PS_DASHBOARD_API_URL or PS_DASHBOARD_INSTANCE_URL in docker/.env to override the defaults.'
     );
   }
 }
