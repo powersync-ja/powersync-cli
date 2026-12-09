@@ -1,5 +1,15 @@
 # powersync
 
+## 0.10.7
+
+### Patch Changes
+
+- Updated dependencies [63f0e6e]
+  - @powersync/cli-plugin-docker@0.10.7
+  - @powersync/cli-core@0.10.7
+  - @powersync/cli-schemas@0.10.7
+  - @powersync/cli-plugin-config-edit@0.10.7
+
 ## 0.10.6
 
 ### Patch Changes
