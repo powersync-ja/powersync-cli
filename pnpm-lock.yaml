@@ -10,14 +10,14 @@ catalogs:
       specifier: ^4.10.6
       version: 4.11.4
     '@powersync/management-client':
-      specifier: ^0.1.9
-      version: 0.1.9
+      specifier: 0.0.0-next-20261208135337
+      version: 0.0.0-next-20261208135337
     '@powersync/management-types':
-      specifier: ^0.3.4
-      version: 0.3.4
+      specifier: 0.0.0-next-20261208135337
+      version: 0.0.0-next-20261208135337
     '@powersync/service-client':
-      specifier: ^0.0.13
-      version: 0.0.13
+      specifier: 0.0.14-dev-20261208142107
+      version: 0.0.14-dev-20261208142107
     '@powersync/service-schema':
       specifier: ^1.29.1
       version: 1.29.1
@@ -106,10 +106,10 @@ importers:
         version: link:../packages/schemas
       '@powersync/management-client':
         specifier: 'catalog:'
-        version: 0.1.9(@types/json-schema@7.0.15)
+        version: 0.0.0-next-20261208135337(@types/json-schema@7.0.15)
       '@powersync/management-types':
         specifier: 'catalog:'
-        version: 0.3.4
+        version: 0.0.0-next-20261208135337
       '@powersync/service-sync-rules':
         specifier: 'catalog:'
         version: 0.45.1
@@ -191,13 +191,13 @@ importers:
         version: link:../schemas
       '@powersync/management-client':
         specifier: 'catalog:'
-        version: 0.1.9(@types/json-schema@7.0.15)
+        version: 0.0.0-next-20261208135337(@types/json-schema@7.0.15)
       '@powersync/management-types':
         specifier: 'catalog:'
-        version: 0.3.4
+        version: 0.0.0-next-20261208135337
       '@powersync/service-client':
         specifier: 'catalog:'
-        version: 0.0.13(@types/json-schema@7.0.15)
+        version: 0.0.14-dev-20261208142107(@types/json-schema@7.0.15)
       keychain:
         specifier: ^1.5.0
         version: 1.5.0
@@ -340,7 +340,7 @@ importers:
     dependencies:
       '@powersync/management-types':
         specifier: 'catalog:'
-        version: 0.3.4
+        version: 0.0.0-next-20261208135337
       '@powersync/service-schema':
         specifier: 'catalog:'
         version: 1.29.1
@@ -1468,14 +1468,14 @@ packages:
     resolution: {integrity: sha512-h104Kh26rR8tm+a3Qkc5S4VLYint3FE48as7+/5oCEcKR2idC/pF1G6AhIXKI+eHPJa/3J9i5z0Al47IeGHPkA==}
     engines: {node: '>=12'}
 
-  '@powersync/management-client@0.1.9':
-    resolution: {integrity: sha512-1Bxr6k1epnoO1ZV8s4zjEbLEqBf2VCzZbghWhfvAO8ZAnrY0CEnwwl/L+Gugim8ZTXzE36wmDiebgvdPQFSQkg==}
+  '@powersync/management-client@0.0.0-next-20261208135337':
+    resolution: {integrity: sha512-fq/QP2/u+cio+ItXuLPbW1p+mUkepWov/X3CJOgQAgsB9QrXZnI647Y1Tj5qElTzcBFby87ppiDn/hiaQUMxtQ==}
 
-  '@powersync/management-types@0.3.4':
-    resolution: {integrity: sha512-UudvAOvuCDMFdymTKzXX2d2+yW2B+EIw4m9q1XSuMy7ty8iO0jvhAiSx9uKh4FPdEq166qqAXZL+f5iI87Ikag==}
+  '@powersync/management-types@0.0.0-next-20261208135337':
+    resolution: {integrity: sha512-0XAu8u2TH9rVyfVkNOcnFoJ4J+bcQazWgXRIrcBYB4q9pdSmqZjwpPtL5iO/CdDp/s9KMtdOqoPaWPd7M/4BJw==}
 
-  '@powersync/service-client@0.0.13':
-    resolution: {integrity: sha512-oIhU2kyz1kuUAJHpji/vYf3L4DrGnpE5N8al0ojcwH/Zl5f3BOvI68ODExC95Rj7VKqJvgcP9ggaeN+mH8yRWg==}
+  '@powersync/service-client@0.0.14-dev-20261208142107':
+    resolution: {integrity: sha512-jSeBMw8D1fTXIBrcRxN0Iwa/ZRGkKWSrQbWGjazcF5C9dKPqnIUAZKXhu0eIIA34cFa6XvodjoIffGiXr8tfxA==}
 
   '@powersync/service-jsonbig@0.18.0':
     resolution: {integrity: sha512-vjpSckI5dyPzDrrQhUaBM99x7m5VgNu3AyKA1c5iBn/q4qdH9KZOuPYJ2wZNMSqZX9hAPHBtT1fiEHkyuPrdtA==}
@@ -1488,6 +1488,9 @@ packages:
 
   '@powersync/service-types@0.21.0':
     resolution: {integrity: sha512-jUAQyLfo4ori7z1yTl4RJQ3BKSlRAonBFP2UglHBSeIVMkGOGRrRCDZAiq0WSHd8lMKwg/updRiiSq8wZ56nVQ==}
+
+  '@powersync/service-types@0.22.0-dev-20261208142107':
+    resolution: {integrity: sha512-4laIimmpk3PGWT7fvWuSrYj4vifd7uAB7G0pBVKjqS7ZYccDq77gEq8k+VaILVliMqa++xgOs+ehEeaA8SAkEQ==}
 
   '@powersync/sync-config-tools@0.1.4':
     resolution: {integrity: sha512-Ki0ImGMMrsNMABon1kISkoNbj4XAy9ZFcolEntcj9uZBj7e84mp0WgQO/ZpVpUlP35x7ndn90u+JJs7B1uWDag==}
@@ -7076,15 +7079,15 @@ snapshots:
       '@pnpm/network.ca-file': 1.0.2
       config-chain: 1.1.13
 
-  '@powersync/management-client@0.1.9(@types/json-schema@7.0.15)':
+  '@powersync/management-client@0.0.0-next-20261208135337(@types/json-schema@7.0.15)':
     dependencies:
       '@journeyapps-labs/common-sdk': 1.0.4(@types/json-schema@7.0.15)
-      '@powersync/management-types': 0.3.4
+      '@powersync/management-types': 0.0.0-next-20261208135337
     transitivePeerDependencies:
       - '@types/json-schema'
       - babel-plugin-macros
 
-  '@powersync/management-types@0.3.4':
+  '@powersync/management-types@0.0.0-next-20261208135337':
     dependencies:
       '@journeyapps-labs/micro-codecs': 1.0.3
       '@powersync/service-types': 0.21.0
@@ -7093,10 +7096,10 @@ snapshots:
     transitivePeerDependencies:
       - babel-plugin-macros
 
-  '@powersync/service-client@0.0.13(@types/json-schema@7.0.15)':
+  '@powersync/service-client@0.0.14-dev-20261208142107(@types/json-schema@7.0.15)':
     dependencies:
       '@journeyapps-labs/common-sdk': 1.0.4(@types/json-schema@7.0.15)
-      '@powersync/service-types': 0.21.0
+      '@powersync/service-types': 0.22.0-dev-20261208142107
     transitivePeerDependencies:
       - '@types/json-schema'
       - babel-plugin-macros
@@ -7120,6 +7123,14 @@ snapshots:
       zod: 4.6.7
 
   '@powersync/service-types@0.21.0':
+    dependencies:
+      dedent: 1.7.2
+      ts-codec: 1.3.0
+      uri-js: 4.4.1
+    transitivePeerDependencies:
+      - babel-plugin-macros
+
+  '@powersync/service-types@0.22.0-dev-20261208142107':
     dependencies:
       dedent: 1.7.2
       ts-codec: 1.3.0

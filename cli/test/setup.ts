@@ -46,7 +46,8 @@ export const managementClientMock = {
   getInstanceStatus: vi.fn(),
   listRegions: vi.fn(),
   testConnection: vi.fn(),
-  validateSyncRules: vi.fn()
+  validateSyncRules: vi.fn(),
+  validateToken: vi.fn()
 };
 
 export function resetManagementClientMocks(): void {
@@ -75,6 +76,7 @@ export function resetManagementClientMocks(): void {
     success: true
   });
   managementClientMock.validateSyncRules.mockResolvedValue({ errors: [] });
+  managementClientMock.validateToken.mockRejectedValue(new Error('mock validateToken failure'));
 }
 
 resetManagementClientMocks();
