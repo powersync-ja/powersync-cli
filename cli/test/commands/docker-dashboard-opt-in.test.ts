@@ -79,6 +79,6 @@ describe('Docker dashboard opt-in', () => {
     expect(confirm).toHaveBeenCalledTimes(1);
     expect(input).not.toHaveBeenCalled();
     expect(read()).toBe(link);
-    expect(readFileSync(join(dir, 'docker/.env'), 'utf8')).toContain('PS_DASHBOARD_ADMIN_URL=');
+    expect(readFileSync(join(dir, 'docker/.env'), 'utf8')).toContain('PS_DASHBOARD_API_URL=');
   });
 });

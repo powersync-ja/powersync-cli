@@ -72,14 +72,14 @@ describe('Docker Compose dashboard', () => {
     expect(service).toContain('!env PS_DASHBOARD_TOKEN');
     const token = dotenv.match(/^PS_DASHBOARD_TOKEN=([a-f0-9]{64})$/m)?.[1];
     expect(dotenv).toContain('PS_DASHBOARD_PORT=8090\n');
-    expect(dotenv).toContain('PS_DASHBOARD_ADMIN_URL=\n');
-    expect(dotenv).toContain('PS_DASHBOARD_CLIENT_URL=\n');
+    expect(dotenv).toContain('PS_DASHBOARD_API_URL=\n');
+    expect(dotenv).toContain('PS_DASHBOARD_INSTANCE_URL=\n');
     const { dashboard, powersync } = parse(compose).services;
     expect(dashboard.restart).toBe('unless-stopped');
     expect(dashboard.environment).toEqual({
       POWERSYNC_API_TOKEN: powersync.environment.PS_DASHBOARD_TOKEN,
-      POWERSYNC_API_URL: `\${PS_DASHBOARD_ADMIN_URL:-http://powersync:\${PS_PORT:-8080}}`,
-      POWERSYNC_INSTANCE_URL: `\${PS_DASHBOARD_CLIENT_URL:-http://localhost:\${PS_PORT:-8080}}`
+      POWERSYNC_API_URL: `\${PS_DASHBOARD_API_URL:-http://powersync:\${PS_PORT:-8080}}`,
+      POWERSYNC_INSTANCE_URL: `\${PS_DASHBOARD_INSTANCE_URL:-http://localhost:\${PS_PORT:-8080}}`
     });
     expect(powersync.environment.PS_DASHBOARD_TOKEN).toContain('PS_DASHBOARD_TOKEN');
     expect(token).toBeTruthy();
@@ -125,8 +125,8 @@ describe('Docker Compose dashboard', () => {
     );
     const dotenv = read('docker/.env').replace('PS_DASHBOARD_PORT=8090', 'PS_DASHBOARD_PORT=9100');
     const customized = dotenv
-      .replace('PS_DASHBOARD_ADMIN_URL=', 'PS_DASHBOARD_ADMIN_URL=https://admin.example.com')
-      .replace('PS_DASHBOARD_CLIENT_URL=', 'PS_DASHBOARD_CLIENT_URL=https://client.example.com');
+      .replace('PS_DASHBOARD_API_URL=', 'PS_DASHBOARD_API_URL=https://admin.example.com')
+      .replace('PS_DASHBOARD_INSTANCE_URL=', 'PS_DASHBOARD_INSTANCE_URL=https://client.example.com');
     write('docker/.env', customized);
     expect((await configure(['--dashboard'])).error).toBeUndefined();
     expect(parse(read(composePath)).services.dashboard.ports).toEqual([mapping]);

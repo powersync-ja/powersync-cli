@@ -14,10 +14,10 @@ const TOKEN_REFERENCE = `\${${TOKEN_KEY}:?Set ${TOKEN_KEY} in docker/.env}`;
 const RESTART_POLICY = 'unless-stopped';
 const PORT_MAPPING = `127.0.0.1:\${PS_DASHBOARD_PORT:-8090}:${DASHBOARD_CONTAINER_PORT}`;
 const SERVICE_PORT = `\${PS_PORT:-8080}`;
-const ADMIN_DEFAULT = `http://powersync:${SERVICE_PORT}`;
-const CLIENT_DEFAULT = `http://localhost:${SERVICE_PORT}`;
-const ADMIN_URL = `\${PS_DASHBOARD_ADMIN_URL:-${ADMIN_DEFAULT}}`;
-const CLIENT_URL = `\${PS_DASHBOARD_CLIENT_URL:-${CLIENT_DEFAULT}}`;
+const API_DEFAULT = `http://powersync:${SERVICE_PORT}`;
+const INSTANCE_DEFAULT = `http://localhost:${SERVICE_PORT}`;
+const API_URL = `\${PS_DASHBOARD_API_URL:-${API_DEFAULT}}`;
+const INSTANCE_URL = `\${PS_DASHBOARD_INSTANCE_URL:-${INSTANCE_DEFAULT}}`;
 
 /** The dashboard image's environment variables, by the names earlier images read. */
 const RENAMED_DASHBOARD_ENVIRONMENT = [
@@ -65,8 +65,8 @@ function upgradeDashboardDefaults(compose: Document): boolean {
 
   for (const [path, previous, current] of [
     [[...dashboard, 'ports', 0], '127.0.0.1:8090:8080', PORT_MAPPING],
-    [[...dashboard, 'environment', 'POWERSYNC_API_URL'], ADMIN_DEFAULT, ADMIN_URL],
-    [[...dashboard, 'environment', 'POWERSYNC_INSTANCE_URL'], CLIENT_DEFAULT, CLIENT_URL]
+    [[...dashboard, 'environment', 'POWERSYNC_API_URL'], API_DEFAULT, API_URL],
+    [[...dashboard, 'environment', 'POWERSYNC_INSTANCE_URL'], INSTANCE_DEFAULT, INSTANCE_URL]
   ] as const) {
     const node = compose.getIn(path, true);
     if (isScalar(node) && node.value === previous) {
@@ -92,8 +92,8 @@ function configureDashboardEnvironment(envPath: string): void {
   }
 
   if (!/^\s*(?:export\s+)?PS_DASHBOARD_PORT\s*=/m.test(dotenv)) additions.push('PS_DASHBOARD_PORT=8090');
-  if (!/^\s*(?:export\s+)?PS_DASHBOARD_ADMIN_URL\s*=/m.test(dotenv)) additions.push('PS_DASHBOARD_ADMIN_URL=');
-  if (!/^\s*(?:export\s+)?PS_DASHBOARD_CLIENT_URL\s*=/m.test(dotenv)) additions.push('PS_DASHBOARD_CLIENT_URL=');
+  if (!/^\s*(?:export\s+)?PS_DASHBOARD_API_URL\s*=/m.test(dotenv)) additions.push('PS_DASHBOARD_API_URL=');
+  if (!/^\s*(?:export\s+)?PS_DASHBOARD_INSTANCE_URL\s*=/m.test(dotenv)) additions.push('PS_DASHBOARD_INSTANCE_URL=');
   if (additions.length > 0) {
     const separator = dotenv.length > 0 && !dotenv.endsWith('\n') ? '\n' : '';
     replaceFile(envPath, `${dotenv}${separator}${additions.join('\n')}\n`, 0o600);
@@ -150,8 +150,8 @@ export function enableStackDashboard(projectDirectory: string): void {
       cap_drop: ['ALL'],
       environment: {
         POWERSYNC_API_TOKEN: TOKEN_REFERENCE,
-        POWERSYNC_API_URL: ADMIN_URL,
-        POWERSYNC_INSTANCE_URL: CLIENT_URL
+        POWERSYNC_API_URL: API_URL,
+        POWERSYNC_INSTANCE_URL: INSTANCE_URL
       },
       image: 'powersync/powersync-dashboard:latest',
       [MANAGED_DASHBOARD]: true,
