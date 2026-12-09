@@ -19,10 +19,45 @@ const CLIENT_DEFAULT = `http://localhost:${SERVICE_PORT}`;
 const ADMIN_URL = `\${PS_DASHBOARD_ADMIN_URL:-${ADMIN_DEFAULT}}`;
 const CLIENT_URL = `\${PS_DASHBOARD_CLIENT_URL:-${CLIENT_DEFAULT}}`;
 
+/** The dashboard image's environment variables, by the names earlier images read. */
+const RENAMED_DASHBOARD_ENVIRONMENT = [
+  ['POWERSYNC_ADMIN_URL', 'POWERSYNC_API_URL'],
+  ['POWERSYNC_ADMIN_TOKEN_FILE', 'POWERSYNC_API_TOKEN_FILE'],
+  ['POWERSYNC_ADMIN_TOKEN', 'POWERSYNC_API_TOKEN'],
+  ['POWERSYNC_ADMIN_CA_FILE', 'POWERSYNC_API_CA_FILE'],
+  ['POWERSYNC_CLIENT_URL', 'POWERSYNC_INSTANCE_URL']
+] as const;
+
+/** Renames the dashboard's variables to the names the image reads now, keeping their values. */
+function renameDashboardEnvironment(environment: unknown): boolean {
+  let changed = false;
+  if (isMap(environment)) {
+    for (const [previous, current] of RENAMED_DASHBOARD_ENVIRONMENT) {
+      const pair = environment.items.find(({ key }) => isScalar(key) && key.value === previous);
+      if (pair && isScalar(pair.key) && !environment.has(current)) {
+        pair.key.value = current;
+        changed = true;
+      }
+    }
+  } else if (isSeq(environment)) {
+    const nameOf = (item: unknown) =>
+      isScalar(item) && typeof item.value === 'string' ? item.value.split('=')[0] : undefined;
+    for (const [previous, current] of RENAMED_DASHBOARD_ENVIRONMENT) {
+      const item = environment.items.find((entry) => nameOf(entry) === previous);
+      if (isScalar(item) && !environment.items.some((entry) => nameOf(entry) === current)) {
+        item.value = current + String(item.value).slice(previous.length);
+        changed = true;
+      }
+    }
+  }
+
+  return changed;
+}
+
 function upgradeDashboardDefaults(compose: Document): boolean {
   const dashboard = ['services', 'dashboard'];
   const restartPath = [...dashboard, 'restart'];
-  let changed = false;
+  let changed = renameDashboardEnvironment(compose.getIn([...dashboard, 'environment']));
   if (!compose.hasIn(restartPath)) {
     compose.setIn(restartPath, RESTART_POLICY);
     changed = true;
@@ -30,8 +65,8 @@ function upgradeDashboardDefaults(compose: Document): boolean {
 
   for (const [path, previous, current] of [
     [[...dashboard, 'ports', 0], '127.0.0.1:8090:8080', PORT_MAPPING],
-    [[...dashboard, 'environment', 'POWERSYNC_ADMIN_URL'], ADMIN_DEFAULT, ADMIN_URL],
-    [[...dashboard, 'environment', 'POWERSYNC_CLIENT_URL'], CLIENT_DEFAULT, CLIENT_URL]
+    [[...dashboard, 'environment', 'POWERSYNC_API_URL'], ADMIN_DEFAULT, ADMIN_URL],
+    [[...dashboard, 'environment', 'POWERSYNC_INSTANCE_URL'], CLIENT_DEFAULT, CLIENT_URL]
   ] as const) {
     const node = compose.getIn(path, true);
     if (isScalar(node) && node.value === previous) {
@@ -114,9 +149,9 @@ export function enableStackDashboard(projectDirectory: string): void {
     compose.setIn(['services', 'dashboard'], {
       cap_drop: ['ALL'],
       environment: {
-        POWERSYNC_ADMIN_TOKEN: TOKEN_REFERENCE,
-        POWERSYNC_ADMIN_URL: ADMIN_URL,
-        POWERSYNC_CLIENT_URL: CLIENT_URL
+        POWERSYNC_API_TOKEN: TOKEN_REFERENCE,
+        POWERSYNC_API_URL: ADMIN_URL,
+        POWERSYNC_INSTANCE_URL: CLIENT_URL
       },
       image: 'powersync/powersync-dashboard:latest',
       [MANAGED_DASHBOARD]: true,
