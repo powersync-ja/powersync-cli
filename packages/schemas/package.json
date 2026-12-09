@@ -1,7 +1,7 @@
 {
   "name": "@powersync/cli-schemas",
   "description": "PowerSync CLI schema definitions and JSON Schema generation",
-  "version": "0.10.6",
+  "version": "0.10.7",
   "author": "POWERSYNC",
   "license": "Apache-2.0",
   "type": "module",
