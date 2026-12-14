@@ -1,5 +1,15 @@
 # powersync
 
+## 0.10.8
+
+### Patch Changes
+
+- Updated dependencies [f444da8]
+  - @powersync/cli-plugin-config-edit@0.10.8
+  - @powersync/cli-core@0.10.8
+  - @powersync/cli-schemas@0.10.8
+  - @powersync/cli-plugin-docker@0.10.8
+
 ## 0.10.7
 
 ### Patch Changes

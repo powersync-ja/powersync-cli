@@ -1,5 +1,12 @@
 # @powersync/cli-plugin-docker
 
+## 0.10.8
+
+### Patch Changes
+
+- @powersync/cli-core@0.10.8
+- @powersync/cli-schemas@0.10.8
+
 ## 0.10.7
 
 ### Patch Changes

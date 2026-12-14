@@ -1,5 +1,12 @@
 # @powersync/cli-plugin-config-edit
 
+## 0.10.8
+
+### Patch Changes
+
+- f444da8: Rebuild the configuration editor with `fast-uri` 3.1.9, which fixes the advisories affecting the 3.1.2 copy bundled in the editor server.
+  - @powersync/cli-core@0.10.8
+
 ## 0.10.7
 
 ### Patch Changes
