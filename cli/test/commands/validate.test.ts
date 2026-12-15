@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import Validate from '../../src/commands/validate.js';
+import Validate from '../../src/commands/validate/index.js';
 import { root } from '../helpers/root.js';
 import { managementClientMock, MOCK_CLOUD_IDS, resetManagementClientMocks } from '../setup.js';
 

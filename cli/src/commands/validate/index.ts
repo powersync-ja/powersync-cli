@@ -7,13 +7,13 @@ import {
   WithSyncConfigFilePath
 } from '@powersync/cli-core';
 
-import { parseLocalCloudServiceConfig } from '../api/parse-local-cloud-service-config.js';
-import { getCloudValidations } from '../api/validations/cloud-validations.js';
-import { getSelfHostedValidationTests } from '../api/validations/self-hosted-validations.js';
-import { GENERAL_VALIDATION_FLAG_HELPERS } from '../api/validations/validation-flags.js';
-import { formatValidationJson, formatValidationYaml } from '../api/validations/validation-utils.js';
-import { ValidationsRunner } from '../api/validations/ValidationsRunner.js';
-import { ValidationTest } from '../api/validations/ValidationTestDefinition.js';
+import { parseLocalCloudServiceConfig } from '../../api/parse-local-cloud-service-config.js';
+import { getCloudValidations } from '../../api/validations/cloud-validations.js';
+import { getSelfHostedValidationTests } from '../../api/validations/self-hosted-validations.js';
+import { GENERAL_VALIDATION_FLAG_HELPERS } from '../../api/validations/validation-flags.js';
+import { formatValidationJson, formatValidationYaml } from '../../api/validations/validation-utils.js';
+import { ValidationsRunner } from '../../api/validations/ValidationsRunner.js';
+import { ValidationTest } from '../../api/validations/ValidationTestDefinition.js';
 
 export default class Validate extends WithSyncConfigFilePath(SharedInstanceCommand) {
   static description =
