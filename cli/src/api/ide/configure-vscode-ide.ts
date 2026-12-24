@@ -7,6 +7,7 @@ import {
   YAML_SERVICE_SCHEMA,
   YAML_SYNC_RULES_SCHEMA
 } from '@powersync/cli-core';
+import { applyEdits, modify, parse, ParseError } from 'jsonc-parser';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -37,20 +38,23 @@ export function configureVscodeIde(workspaceRoot: string, projectDirs: string[],
   const vscodeDir = join(workspaceRoot, '.vscode');
   const settingsPath = join(vscodeDir, 'settings.json');
 
-  let settings: Record<string, unknown> = {};
-  if (existsSync(settingsPath)) {
-    try {
-      const raw = readFileSync(settingsPath, 'utf8');
-      settings = JSON.parse(raw) as Record<string, unknown>;
-    } catch {
-      // If invalid JSON, overwrite with our settings.
-    }
-  }
+  // VSCode settings are JSON with comments and trailing commas, so edit the text in place to keep them.
+  const raw = existsSync(settingsPath) ? readFileSync(settingsPath, 'utf8') : '';
+  const source = raw.trim() === '' ? '{}' : raw;
+  const parseErrors: ParseError[] = [];
+  const settings = parse(source, parseErrors, { allowTrailingComma: true }) as unknown;
+  const settingsUpdated =
+    parseErrors.length === 0 && typeof settings === 'object' && settings !== null && !Array.isArray(settings);
 
-  const currentTags = (settings['yaml.customTags'] ?? []) as string[];
-  settings['yaml.customTags'] = [...new Set([...currentTags, ...VSCODE_YAML_TAGS])];
-  mkdirSync(vscodeDir, { recursive: true });
-  writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + '\n', 'utf8');
+  if (settingsUpdated) {
+    const currentTags = ((settings as Record<string, unknown>)['yaml.customTags'] ?? []) as string[];
+    const edits = modify(source, ['yaml.customTags'], [...new Set([...currentTags, ...VSCODE_YAML_TAGS])], {
+      formattingOptions: { eol: '\n', insertSpaces: true, tabSize: 2 }
+    });
+    const updated = applyEdits(source, edits);
+    mkdirSync(vscodeDir, { recursive: true });
+    writeFileSync(settingsPath, source === raw ? updated : updated + '\n', 'utf8');
+  }
 
   const filesUpdated: string[] = [];
 
@@ -67,11 +71,19 @@ export function configureVscodeIde(workspaceRoot: string, projectDirs: string[],
     }
   }
 
-  const lines: string[] = [
-    ux.colorize('green', 'VSCode configured for PowerSync YAML editing!'),
-    '',
-    `✔ Updated .vscode/settings.json with yaml.customTags: ${JSON.stringify(VSCODE_YAML_TAGS)}`
-  ];
+  const lines: string[] = [ux.colorize('green', 'VSCode configured for PowerSync YAML editing!'), ''];
+
+  if (settingsUpdated) {
+    lines.push(`✔ Updated .vscode/settings.json with yaml.customTags: ${JSON.stringify(VSCODE_YAML_TAGS)}`);
+  } else {
+    lines.push(
+      ux.colorize(
+        'yellow',
+        `Could not update ${settingsPath} because it could not be parsed. The file was left unchanged.`
+      ),
+      `Add this setting to it manually: "yaml.customTags": ${JSON.stringify(VSCODE_YAML_TAGS)}`
+    );
+  }
 
   if (filesUpdated.length > 0) {
     lines.push('', 'Added yaml-language-server schema comments to:');
